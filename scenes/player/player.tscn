@@ -1,0 +1,64 @@
+[gd_scene load_steps=10 format=3 uid="uid://dpk3nokiqj2bj"]
+
+[ext_resource type="Script" uid="uid://xw1qask1epxf" path="res://src/player/player.gd" id="1_player"]
+[ext_resource type="Script" uid="uid://cif3p2kwhsuej" path="res://src/core/state_machine.gd" id="2_sm"]
+[ext_resource type="Script" uid="uid://cwiaf7ostdhjr" path="res://src/player/states/idle_state.gd" id="3_idle"]
+[ext_resource type="Script" uid="uid://d2upm7gu4ebwd" path="res://src/player/states/walk_state.gd" id="4_walk"]
+[ext_resource type="Script" uid="uid://cy4lqh2114c7a" path="res://src/player/states/attack_state.gd" id="5_attack"]
+[ext_resource type="Script" uid="uid://be1on673vi4dw" path="res://src/player/states/dodge_state.gd" id="6_dodge"]
+[ext_resource type="SpriteFrames" uid="uid://dr5hwx60hy7qa" path="res://assets/characters/player/sprite_frames.tres" id="7_frames"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
+radius = 5.0
+height = 10.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hitbox"]
+size = Vector2(18, 14)
+
+[node name="Player" type="CharacterBody2D" groups=["player"]]
+y_sort_enabled = true
+collision_layer = 2
+script = ExtResource("1_player")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("CapsuleShape2D_player")
+debug_color = Color(0.360784, 0.721569, 0.376471, 0.419608)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -12)
+sprite_frames = ExtResource("7_frames")
+animation = &"idle_side"
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 4
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("RectangleShape2D_hitbox")
+debug_color = Color(0.968627, 0.203922, 0.203922, 0.419608)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+process_mode = 2
+limit_smoothed = true
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+drag_horizontal_enabled = true
+drag_vertical_enabled = true
+
+[node name="StateMachine" type="Node" parent="."]
+script = ExtResource("2_sm")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("3_idle")
+
+[node name="Walk" type="Node" parent="StateMachine"]
+script = ExtResource("4_walk")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("5_attack")
+
+[node name="Dodge" type="Node" parent="StateMachine"]
+script = ExtResource("6_dodge")
