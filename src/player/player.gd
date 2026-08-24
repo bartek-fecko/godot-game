@@ -182,13 +182,12 @@ func disable_hitbox() -> void:
 func _position_hitbox() -> void:
 	if hitbox == null:
 		return
-	match facing:
-		"side":
-			hitbox.position = Vector2(14 if sprite.flip_h else -14, -6)
-		"up":
-			hitbox.position = Vector2(0, -18)
-		_:
-			hitbox.position = Vector2(0, 10)
+	# Precyzyjnie w stronę myszki — 20px zasięg (wcześniej 16, za blisko trzeba było nos w nos)
+	var offset: Vector2 = aim_dir * 20.0
+	offset.y += -2.0
+	if offset.length() > 24.0:
+		offset = offset.normalized() * 20.0
+	hitbox.position = offset
 
 func _on_hitbox_body_entered(_body: Node) -> void:
 	# Placeholder — wrogowie implementuja Hurtbox. Wysylamy EventBus.
@@ -196,6 +195,16 @@ func _on_hitbox_body_entered(_body: Node) -> void:
 
 func _on_hitbox_area_entered(area: Area2D) -> void:
 	EventBus.damage_dealt.emit(area, stats.attack_damage, self)
+
+# ─── HP ─────────────────────────────────────────────────────────
+
+func take_damage(amount: int, source: Node = null) -> void:
+	GameState.player_health -= amount
+	EventBus.damage_dealt.emit(self, amount, source)
+	print("[Player] dmg %d -> %d/%d" % [amount, GameState.player_health, GameState.player_max_health])
+	modulate = Color(1, 0.4, 0.4)
+	await get_tree().create_timer(0.08).timeout
+	modulate = Color(1, 1, 1)
 
 # ─── Cooldowny + Stamina ────────────────────────────────────────
 

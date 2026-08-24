@@ -32,6 +32,8 @@ func _ready() -> void:
 	if GameState.current_phase == GameState.Phase.BOOT:
 		GameState.change_phase(GameState.Phase.PLAYING)
 
+	print("[Main] enemies=", get_tree().get_nodes_in_group("enemies").size(), " HP bar nad wilkiem i HEALTH gracza powinny być widoczne")
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):

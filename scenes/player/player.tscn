@@ -13,11 +13,12 @@ radius = 5.0
 height = 10.0
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hitbox"]
-size = Vector2(18, 14)
+size = Vector2(40, 28)
 
 [node name="Player" type="CharacterBody2D" groups=["player"]]
 y_sort_enabled = true
 collision_layer = 2
+collision_mask = 5
 script = ExtResource("1_player")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
@@ -30,7 +31,7 @@ position = Vector2(0, -12)
 sprite_frames = ExtResource("7_frames")
 animation = &"idle_side"
 
-[node name="Hitbox" type="Area2D" parent="."]
+[node name="Hitbox" type="Area2D" parent="." groups=["player_hitbox"]]
 collision_layer = 8
 collision_mask = 4
 monitoring = false
@@ -39,6 +40,16 @@ monitorable = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
 shape = SubResource("RectangleShape2D_hitbox")
 debug_color = Color(0.968627, 0.203922, 0.203922, 0.419608)
+
+[node name="Hurtbox" type="Area2D" parent="." groups=["player_hurtbox"]]
+collision_layer = 2
+collision_mask = 8
+monitoring = true
+monitorable = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("CapsuleShape2D_player")
+debug_color = Color(0.203922, 0.537255, 0.968627, 0.419608)
 
 [node name="Camera2D" type="Camera2D" parent="."]
 process_mode = 2

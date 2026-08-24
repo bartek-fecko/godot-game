@@ -7,6 +7,14 @@ func enter(_prev: String, _data: Dictionary) -> void:
 	_timer = player.stats.attack_duration
 	player.velocity = Vector2.ZERO
 	player.enable_hitbox()
+	var w := player.get_tree().get_first_node_in_group("enemies") as Node2D
+	var dist := Vector2.ZERO
+	if w:
+		dist = w.global_position - player.global_position
+	# Fallback: jeśli kolizja zawiedzie, zadaj dmg bezpośrednio w zasięgu 40px
+	if w and dist.length() < 40.0:
+		if w.has_method("take_damage"):
+			w.take_damage(player.stats.attack_damage, player)
 	player.play_slash()
 	player.trigger_attack_cooldown()
 	# Dźwięk / efekt można podpiąć przez EventBus
